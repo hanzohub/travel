@@ -25,10 +25,16 @@ export default async function HomePage() {
     .limit(3)
     .order("created_at", { ascending: false })
 
-  // Fetch featured reviews
+  // Fetch featured reviews with user profiles
   const { data: reviews } = await supabase
     .from("reviews")
-    .select("*, profiles(*)")
+    .select(`
+      *,
+      profiles!reviews_user_id_fkey(
+        full_name,
+        avatar_url
+      )
+    `)
     .eq("featured", true)
     .eq("verified", true)
     .limit(3)
