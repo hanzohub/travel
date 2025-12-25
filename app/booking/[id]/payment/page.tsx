@@ -12,11 +12,11 @@ import { Copy, Check, AlertCircle, Building2, CreditCard, FileText } from "lucid
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
+import { BANK_CONFIG, PAYMENT_INSTRUCTIONS } from "@/lib/bank-config"
 
 export default function PaymentPage({ params }: { params: { id: string } }) {
   const router = useRouter()
   const [booking, setBooking] = useState<any>(null)
-  const [bankAccount, setBankAccount] = useState<any>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -65,13 +65,6 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
           router.push(`/dashboard/bookings/${params.id}`)
           return
         }
-      }
-
-      // Fetch bank account details
-      const { data: bankData } = await supabase.from("bank_accounts").select("*").eq("active", true).single()
-
-      if (bankData) {
-        setBankAccount(bankData)
       }
 
       setIsLoading(false)
@@ -131,7 +124,7 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
     )
   }
 
-  if (!booking || !bankAccount) {
+  if (!booking) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <p className="text-muted-foreground">Booking not found</p>
@@ -171,12 +164,12 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">Bank Name</p>
-                        <p className="font-semibold">{bankAccount.bank_name}</p>
+                        <p className="font-semibold">{BANK_CONFIG.bankName}</p>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => copyToClipboard(bankAccount.bank_name)}
+                        onClick={() => copyToClipboard(BANK_CONFIG.bankName)}
                         className="flex items-center gap-2"
                       >
                         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -186,12 +179,12 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">Account Holder</p>
-                        <p className="font-semibold">{bankAccount.account_holder}</p>
+                        <p className="font-semibold">{BANK_CONFIG.accountName}</p>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => copyToClipboard(bankAccount.account_holder)}
+                        onClick={() => copyToClipboard(BANK_CONFIG.accountName)}
                         className="flex items-center gap-2"
                       >
                         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -201,66 +194,67 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">Account Number</p>
-                        <p className="font-semibold font-mono">{bankAccount.account_number}</p>
+                        <p className="font-semibold font-mono">{BANK_CONFIG.accountNumber}</p>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => copyToClipboard(bankAccount.account_number)}
+                        onClick={() => copyToClipboard(BANK_CONFIG.accountNumber)}
                         className="flex items-center gap-2"
                       >
                         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       </Button>
                     </div>
 
-                    {bankAccount.routing_number && (
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Routing Number</p>
-                          <p className="font-semibold font-mono">{bankAccount.routing_number}</p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyToClipboard(bankAccount.routing_number)}
-                          className="flex items-center gap-2"
-                        >
-                          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                        </Button>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Routing Number</p>
+                        <p className="font-semibold font-mono">{BANK_CONFIG.routingNumber}</p>
                       </div>
-                    )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => copyToClipboard(BANK_CONFIG.routingNumber)}
+                        className="flex items-center gap-2"
+                      >
+                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      </Button>
+                    </div>
 
-                    {bankAccount.swift_code && (
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">SWIFT Code</p>
-                          <p className="font-semibold font-mono">{bankAccount.swift_code}</p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyToClipboard(bankAccount.swift_code)}
-                          className="flex items-center gap-2"
-                        >
-                          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                        </Button>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">SWIFT Code</p>
+                        <p className="font-semibold font-mono">{BANK_CONFIG.swiftCode}</p>
                       </div>
-                    )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => copyToClipboard(BANK_CONFIG.swiftCode)}
+                        className="flex items-center gap-2"
+                      >
+                        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      </Button>
+                    </div>
 
                     <div className="pt-4 border-t">
                       <p className="text-sm text-muted-foreground">Amount to Transfer</p>
                       <p className="text-3xl font-bold text-primary">${booking.total_amount}</p>
                     </div>
 
-                    {bankAccount.instructions && (
-                      <div className="pt-4 border-t">
-                        <p className="text-sm text-muted-foreground mb-2">
-                          <FileText className="h-4 w-4 inline mr-1" />
-                          Instructions
-                        </p>
-                        <p className="text-sm whitespace-pre-line">{bankAccount.instructions}</p>
-                      </div>
-                    )}
+                    <div className="pt-4 border-t">
+                      <p className="text-sm font-medium mb-3 flex items-center gap-2">
+                        <FileText className="h-4 w-4" />
+                        Payment Instructions
+                      </p>
+                      <ul className="text-sm space-y-2 text-muted-foreground">
+                        {PAYMENT_INSTRUCTIONS.map((instruction, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="text-primary font-semibold mt-0.5">{idx + 1}.</span>
+                            <span>{instruction}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -301,6 +295,9 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                         onChange={(e) => setPaymentData({ ...paymentData, transactionReference: e.target.value })}
                         placeholder="Transaction ID from your bank"
                       />
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Use booking reference {booking.booking_reference} as payment memo
+                      </p>
                     </div>
 
                     <div>
